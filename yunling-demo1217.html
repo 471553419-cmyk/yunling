@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云岭思政教育地图 - 产品发布会演示</title>
+    
+    <!-- CSS Framework: Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+
+    <!-- Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'yunling-blue': '#0ea5e9',
+                        'yunling-teal': '#0f766e',
+                        'yunling-light': '#e0f2fe',
+                        'yunling-dark': '#0f172a',
+                        'yunling-red': '#be123c', 
+                    },
+                    fontFamily: {
+                        'calligraphy': ['"Ma Shan Zheng"', 'cursive'],
+                        'sans': ['"Noto Sans SC"', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #f0f9ff;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden; /* Hide scrollbars on body */
+        }
+
+        /* Hero Text Gradient */
+        .text-gradient {
+            background: linear-gradient(135deg, #0f766e 0%, #0ea5e9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glass Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Card Hover Effects */
+        .hover-card {
+            transition: all 0.3s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Custom Scrollbar inside slides */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(15, 118, 110, 0.2);
+            border-radius: 4px;
+        }
+
+        /* --- STABLE SLIDER STYLES --- */
+        #slider-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; /* Hidden by default */
+            overflow-y: auto; /* Enable internal scrolling */
+            padding-top: 80px; /* Space for navbar */
+            padding-bottom: 80px; /* Space for controls */
+            z-index: 10;
+        }
+
+        /* Active slide is visible */
+        .slide.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Content Wrapper */
+        .slide-content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            min-height: 100%;
+            /* Removed flex centering to prevent cutoff */
+        }
+
+        /* Center content vertically if screen is tall enough */
+        @media (min-height: 800px) {
+            .slide.center-v {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+
+        /* Navigation Controls */
+        #nav-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 20px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #0f766e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            background: #0f766e;
+            color: white;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fixed Top Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="goToSlide(0)">
+                <span class="font-calligraphy text-2xl text-yunling-teal">云岭思政教育地图</span>
+            </div>
+            <div class="hidden xl:flex space-x-6 text-sm font-medium text-gray-600">
+                <button onclick="goToSlide(1)" class="hover:text-yunling-blue transition">背景与意义</button>
+                <button onclick="goToSlide(2)" class="hover:text-yunling-blue transition">设计理念</button>
+                <button onclick="goToSlide(3)" class="hover:text-yunling-blue transition">教·学·管·评</button>
+                <button onclick="goToSlide(4)" class="hover:text-yunling-blue transition">资源汇聚</button>
+                <button onclick="goToSlide(5)" class="hover:text-yunling-blue transition">平台设计</button>
+                <button onclick="goToSlide(6)" class="hover:text-yunling-blue transition">运营推广</button>
+                <button onclick="goToSlide(7)" class="hover:text-yunling-blue transition">未来展望</button>
+                <a href="http://edu.yunnan.cn/ylszjydt/index.shtml" target="_blank" class="px-4 py-2 bg-gradient-to-r from-yunling-teal to-yunling-blue text-white rounded-full shadow-lg hover:shadow-xl transition transform hover:scale-105">进入平台</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SLIDER CONTAINER -->
+    <div id="slider-container" onclick="handleScreenClick(event)">
+
+        <!-- SLIDE 1: HERO -->
+        <div class="slide center-v active bg-gradient-to-br from-slate-50 to-blue-50" id="slide-0">
+            <!-- Canvas -->
+            <canvas id="particleCanvas" class="absolute inset-0 w-full h-full z-0 opacity-70 pointer-events-none"></canvas>
+            
+            <div class="slide-content-wrapper text-center relative z-20">
+                <div class="inline-block bg-white/60 backdrop-blur border border-teal-100 text-teal-700 px-4 py-1 rounded-full text-sm font-bold mb-8 shadow-sm mx-auto">
+                    云南省大中小学思政教育一体化建设重点工程
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tight leading-tight">
+                    <span class="text-gradient">数字赋能</span><br>
+                    让思政资源<span class="text-yunling-teal relative inline-block">
+                        “活”
+                        <svg class="absolute w-full h-3 -bottom-1 left-0 text-yellow-400 opacity-80" viewBox="0 0 100 10" preserveAspectRatio="none">
+                            <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="4" fill="none" />
+                        </svg>
+                    </span>起来
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto mb-12">
+                    破解思政资源分散、教学形式单一痛点。<br>
+                    构建集“教、学、管、评”于一体的<span class="font-bold text-gray-800">全域智慧思政生态圈</span>。
+                </p>
+                
+                <div class="flex justify-center gap-4 md:gap-12">
+                    <div class="text-center px-4 md:px-8 border-r border-gray-200 last:border-0">
+                        <div class="text-4xl md:text-5xl font-bold text-yunling-blue mb-2 flex justify-center items-baseline gap-1">
+                            <span class="counter" data-target="16">0</span>
+                            <span class="text-lg md:text-xl text-gray-500 font-medium">州市</span>
+                        </div>
+                        <div class="text-base text-gray-600 font-bold tracking-wider">全域资源覆盖</div>
+                    </div>
+                    <div class="text-center px-4 md:px-8 border-r border-gray-200 last:border-0">
+                        <div class="text-4xl md:text-5xl font-bold text-yunling-teal mb-2 flex justify-center items-baseline gap-1">
+                            <span class="counter" data-target="1">0</span>
+                            <span class="text-lg md:text-xl text-gray-500 font-medium">站式</span>
+                        </div>
+                        <div class="text-base text-gray-600 font-bold tracking-wider">智慧思政服务</div>
+                    </div>
+                    <div class="text-center px-4 md:px-8">
+                        <div class="text-4xl md:text-5xl font-bold text-amber-500 mb-2 flex justify-center items-baseline gap-1">
+                            <span class="counter" data-target="24">0</span>
+                            <span class="text-lg md:text-xl text-gray-500 font-medium">小时</span>
+                        </div>
+                        <div class="text-base text-gray-600 font-bold tracking-wider">云端实时在线</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: BACKGROUND -->
+        <div class="slide center-v bg-white" id="slide-1">
+            <div class="slide-content-wrapper relative z-20">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-2">平台建设背景与战略价值</h2>
+                    <div class="w-20 h-1 bg-yunling-teal mx-auto rounded-full mt-4"></div>
+                    <p class="text-lg text-gray-600 mt-4">立足云南实际，构建智慧思政新生态</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Purpose -->
+                    <div class="group relative bg-white p-6 rounded-2xl border border-blue-100 shadow-sm hover:shadow-xl transition-all duration-300">
+                        <div class="absolute top-0 left-0 w-2 h-full bg-blue-500 group-hover:w-full transition-all duration-500 opacity-5"></div>
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-xl mb-4 shadow-sm"><i class="fas fa-flag"></i></div>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">项目主旨</h3>
+                            <ul class="space-y-4">
+                                <li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1.5 mr-3 text-sm flex-shrink-0"></i><span class="text-gray-700 text-base leading-snug">深入贯彻落实<strong class="text-blue-700">习近平总书记关于“大思政课”</strong>的重要指示批示精神</span></li>
+                                <li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1.5 mr-3 text-sm flex-shrink-0"></i><span class="text-gray-700 text-base leading-snug">推进习近平新时代中国特色社会主义思想<strong class="text-blue-700">“三进”</strong>工作</span></li>
+                                <li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1.5 mr-3 text-sm flex-shrink-0"></i><span class="text-gray-700 text-base leading-snug">打造服务“大思政课”实践教学的<strong class="text-blue-700">优质服务平台</strong></span></li>
+                                <li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1.5 mr-3 text-sm flex-shrink-0"></i><span class="text-gray-700 text-base leading-snug">教育引导广大学生在实践中感悟党的创新理论的<strong class="text-blue-700">思想魅力和实践伟力</strong></span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Goal -->
+                    <div class="group relative bg-gradient-to-b from-amber-50 to-orange-50 p-6 rounded-2xl border border-amber-200 shadow-md hover:shadow-xl transition-all duration-300 transform scale-105 z-10">
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-xl mb-4 shadow-sm"><i class="fas fa-bullseye"></i></div>
+                            <h3 class="text-2xl font-bold text-amber-900 mb-4">建设目的</h3>
+                            <div class="text-gray-800 mb-4 text-base leading-relaxed text-justify">
+                                <p class="mb-2">积极推进云南“大思政课”实践教学开拓创新，立足：</p>
+                                <ul class="list-disc list-inside space-y-1 font-bold text-amber-900">
+                                    <li>教育部公布的云南省“大思政课”实践教学基地</li>
+                                    <li>首批10个云岭思政教育品牌</li>
+                                    <li>全国首个“张桂梅思政大讲堂”</li>
+                                </ul>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3 bg-white/60 p-2 rounded-lg border border-amber-100/50"><i class="fas fa-map-marked-alt text-amber-600 text-lg"></i><span class="text-base font-bold text-gray-800">一图在手 · 一键触达</span></div>
+                                <div class="flex items-center gap-3 bg-white/60 p-2 rounded-lg border border-amber-100/50"><i class="fas fa-qrcode text-amber-600 text-lg"></i><span class="text-base font-bold text-gray-800">线上打卡 · 互动教育</span></div>
+                                <div class="flex items-center gap-3 bg-white/60 p-2 rounded-lg border border-amber-100/50"><i class="fas fa-magic text-amber-600 text-lg"></i><span class="text-base font-bold text-gray-800">沉浸体验 · 增强吸引力</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Significance -->
+                    <div class="group relative bg-white p-6 rounded-2xl border border-teal-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+                        <div class="absolute top-0 left-0 w-2 h-full bg-teal-500 group-hover:w-full transition-all duration-500 opacity-5"></div>
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-xl flex items-center justify-center text-xl mb-4 shadow-sm"><i class="fas fa-lightbulb"></i></div>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">项目意义</h3>
+                            <ul class="space-y-6">
+                                <li class="flex items-start"><div class="bg-teal-50 p-1.5 rounded mr-4 shrink-0"><i class="fas fa-network-wired text-teal-600 text-sm"></i></div><div><strong class="text-gray-800 text-lg block mb-1">思政资源深度整合</strong><span class="text-base text-gray-600 leading-snug block">形成全省系统化体系，实现统一管理与高效利用</span></div></li>
+                                <li class="flex items-start"><div class="bg-teal-50 p-1.5 rounded mr-4 shrink-0"><i class="fas fa-users text-teal-600 text-sm"></i></div><div><strong class="text-gray-800 text-lg block mb-1">信息共享与互动</strong><span class="text-base text-gray-600 leading-snug block">扩大覆盖面，提升教育针对性与实效性</span></div></li>
+                                <li class="flex items-start"><div class="bg-teal-50 p-1.5 rounded mr-4 shrink-0"><i class="fas fa-chart-line text-teal-600 text-sm"></i></div><div><strong class="text-gray-800 text-lg block mb-1">科学决策支撑</strong><span class="text-base text-gray-600 leading-snug block">挖掘数据，推动思政教育精准化发展</span></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: MAP CONCEPT -->
+        <div class="slide center-v bg-slate-50 relative" id="slide-2">
+            <!-- Decoration -->
+            <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: linear-gradient(#0ea5e9 1px, transparent 1px), linear-gradient(90deg, #0ea5e9 1px, transparent 1px); background-size: 40px 40px;"></div>
+            
+            <div class="slide-content-wrapper relative z-20">
+                <div class="text-center mb-10">
+                    <span class="text-yunling-blue font-bold tracking-widest text-sm uppercase mb-2 block">Core Philosophy</span>
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">核心理念：为何以“地图”为载体？</h2>
+                    <div class="w-20 h-1 bg-yunling-blue mx-auto rounded-full mb-6"></div>
+                    
+                    <!-- VISUAL FLOW -->
+                    <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-8 max-w-5xl mx-auto">
+                        <!-- Pain Points -->
+                        <div class="flex-1 w-full bg-white p-4 rounded-xl border border-red-100 shadow-sm flex flex-col items-center">
+                            <div class="text-red-500 mb-2 text-xl"><i class="fas fa-exclamation-circle"></i></div>
+                            <h4 class="font-bold text-gray-800 mb-1">直击痛点</h4>
+                            <p class="text-xs text-gray-500 font-medium bg-red-50 px-2 py-1 rounded">资源散 · 联系弱 · 感知难</p>
+                        </div>
+                        <!-- Arrow -->
+                        <div class="hidden md:block text-gray-300 text-xl"><i class="fas fa-angle-right"></i></div>
+                        <!-- Method -->
+                        <div class="flex-1 w-full bg-white p-4 rounded-xl border border-blue-100 shadow-sm flex flex-col items-center">
+                            <div class="text-yunling-blue mb-2 text-xl"><i class="fas fa-map-marked-alt"></i></div>
+                            <h4 class="font-bold text-gray-800 mb-1">创新路径</h4>
+                            <p class="text-xs text-gray-500 font-medium bg-blue-50 px-2 py-1 rounded">以图聚点 · 串线 · 成面</p>
+                        </div>
+                        <!-- Arrow -->
+                        <div class="hidden md:block text-gray-300 text-xl"><i class="fas fa-angle-right"></i></div>
+                        <!-- Goal -->
+                        <div class="flex-1 w-full bg-gradient-to-br from-teal-500 to-cyan-600 p-4 rounded-xl shadow-lg flex flex-col items-center text-white transform scale-105">
+                            <div class="text-yellow-300 mb-2 text-xl"><i class="fas fa-star"></i></div>
+                            <h4 class="font-bold text-white mb-1">最佳载体</h4>
+                            <p class="text-xs text-teal-800 font-bold bg-white/90 px-2 py-1 rounded shadow-sm">可视化 · 系统化 · 全景化</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Point - Line - Surface -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative mt-8 max-w-6xl mx-auto">
+                    <!-- Connecting Line -->
+                    <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-1 bg-gradient-to-r from-blue-200 via-teal-200 to-amber-200 z-0"></div>
+
+                    <!-- Point -->
+                    <div class="relative z-10 text-center group">
+                        <div class="w-24 h-24 bg-white rounded-full border-4 border-blue-100 flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:scale-110 transition duration-300">
+                            <i class="fas fa-map-marker-alt text-3xl text-blue-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">思政坐标 · 可视化汇聚</h3>
+                        <div class="px-6">
+                            <span class="block text-xs font-bold text-blue-600 mb-2 uppercase tracking-wider">以图聚点</span>
+                            <p class="text-gray-500 text-sm leading-relaxed text-justify">
+                                将散落在云岭大地的基地、品牌等“点位”精准落位。实现分散资源的<strong>可视化汇聚</strong>。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Line -->
+                    <div class="relative z-10 text-center group">
+                        <div class="w-24 h-24 bg-white rounded-full border-4 border-teal-100 flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:scale-110 transition duration-300">
+                            <i class="fas fa-project-diagram text-3xl text-teal-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">育人主线 · 系统化串联</h3>
+                        <div class="px-6">
+                            <span class="block text-xs font-bold text-teal-600 mb-2 uppercase tracking-wider">以图串线</span>
+                            <p class="text-gray-500 text-sm leading-relaxed text-justify">
+                                以各类主题为线，串联孤立点位。构建脉络清晰的育人路径，实现零散资源的<strong>系统化串联</strong>。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Surface -->
+                    <div class="relative z-10 text-center group">
+                        <div class="w-24 h-24 bg-white rounded-full border-4 border-amber-100 flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:scale-110 transition duration-300">
+                            <i class="fas fa-fire text-3xl text-amber-500"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">云岭育人 · 全景化呈现</h3>
+                        <div class="px-6">
+                            <span class="block text-xs font-bold text-amber-500 mb-2 uppercase tracking-wider">以图成面</span>
+                            <p class="text-gray-500 text-sm leading-relaxed text-justify">
+                                星星之火，可以燎原。聚沙成塔，实现云岭思政育人的<strong>全景化呈现</strong>。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bottom Advantages -->
+                <div class="mt-12 bg-white rounded-xl p-6 border border-gray-100 shadow-xl flex items-center justify-around max-w-5xl mx-auto">
+                    <div class="text-center"><div class="text-3xl text-blue-500 mb-2"><i class="fas fa-map"></i></div><div class="font-bold text-gray-700 text-sm">分区域呈现</div></div>
+                    <div class="text-center"><div class="text-3xl text-teal-500 mb-2"><i class="fas fa-layer-group"></i></div><div class="font-bold text-gray-700 text-sm">分主题汇聚</div></div>
+                    <div class="text-center"><div class="text-3xl text-amber-500 mb-2"><i class="fas fa-bolt"></i></div><div class="font-bold text-gray-700 text-sm">形象化展示</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: SYSTEM MODEL -->
+        <div class="slide center-v bg-white relative" id="slide-3">
+            <div class="slide-content-wrapper relative z-20">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">一体化育人体系</h2>
+                    <div class="w-20 h-1 bg-yunling-teal mx-auto rounded-full"></div>
+                    <p class="text-gray-600 mt-6 max-w-2xl mx-auto text-xl">
+                        平台围绕思政教育全流程，构建了闭环式的功能生态，推动思政教育工作科学化、精准化发展。
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 教 -->
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-blue-100 hover-card group shadow-sm hover:shadow-md transition-all duration-300">
+                        <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 text-3xl mb-6 font-black shadow-inner mx-auto group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">教</div>
+                        <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">资源深度整合</h3>
+                        <p class="text-gray-600 text-base leading-relaxed text-justify px-2">汇聚全省优质课程、教材及动态资源。将分散的教学要素系统化。</p>
+                    </div>
+                    <!-- 学 -->
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-teal-100 hover-card group shadow-sm hover:shadow-md transition-all duration-300">
+                        <div class="w-20 h-20 bg-teal-50 rounded-full flex items-center justify-center text-teal-600 text-3xl mb-6 font-black shadow-inner mx-auto group-hover:scale-110 group-hover:bg-teal-600 group-hover:text-white transition-all duration-300">学</div>
+                        <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">沉浸互动体验</h3>
+                        <p class="text-gray-600 text-base leading-relaxed text-justify px-2">依托地图导航、手机端小程序，支持学生随时随地进行线上打卡与学习。</p>
+                    </div>
+                    <!-- 管 -->
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-amber-100 hover-card group shadow-sm hover:shadow-md transition-all duration-300">
+                        <div class="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center text-amber-600 text-3xl mb-6 font-black shadow-inner mx-auto group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-300">管</div>
+                        <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">统一规范管理</h3>
+                        <p class="text-gray-600 text-base leading-relaxed text-justify px-2">严格执行内容“三审三校”机制，建立完善的数据保护与安全机制。</p>
+                    </div>
+                    <!-- 评 -->
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-purple-100 hover-card group shadow-sm hover:shadow-md transition-all duration-300">
+                        <div class="w-20 h-20 bg-purple-50 rounded-full flex items-center justify-center text-purple-600 text-3xl mb-6 font-black shadow-inner mx-auto group-hover:scale-110 group-hover:bg-purple-600 group-hover:text-white transition-all duration-300">评</div>
+                        <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">科学精准评价</h3>
+                        <p class="text-gray-600 text-base leading-relaxed text-justify px-2">利用大数据技术挖掘用户行为，自动生成学习轨迹报告，为科学决策提供依据。</p>
+                    </div>
+                </div>
+
+                <!-- Connection -->
+                <div class="text-center mt-12 mb-0 relative z-10 animate-bounce">
+                    <p class="text-sm text-slate-400 mb-2 font-bold tracking-widest uppercase">依托丰富资源支撑</p>
+                    <i class="fas fa-chevron-down text-slate-300 text-xl"></i>
+                </div>
+            </div>
+            <!-- Wave Separator -->
+            <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
+                <svg class="relative block w-full h-16 md:h-24" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M985.66,92.83C906.67,72,823.78,31,743.84,14.19c-82.26-17.34-168.06-16.33-250.45.39-57.84,11.73-114,31.07-172,41.86A600.21,600.21,0,0,1,0,27.35V120H1200V95.8C1132.19,118.92,1055.71,111.31,985.66,92.83Z" fill="#f8fafc"></path></svg>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: RESOURCES -->
+        <div class="slide bg-slate-50" id="slide-4">
+            <div class="slide-content-wrapper relative z-20">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-2">三大核心资源矩阵</h2>
+                    <p class="text-gray-600 text-lg">全省思政要素“一张网”，打造永不落幕的思政大课堂</p>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-8 lg:h-[700px]">
+                    <!-- Left: Zhang Guimei -->
+                    <div class="lg:w-1/3 flex">
+                        <div class="w-full bg-gradient-to-br from-teal-700 to-cyan-900 rounded-2xl p-6 text-white relative overflow-hidden shadow-xl flex flex-col group">
+                            <div class="absolute -right-12 -top-12 text-[150px] text-white/10 group-hover:rotate-12 transition duration-700"><i class="fas fa-chalkboard-teacher"></i></div>
+                            <div>
+                                <h3 class="text-3xl font-bold mb-1 mt-2">张桂梅思政大讲堂</h3>
+                                <p class="text-teal-200 text-xs font-bold tracking-wider uppercase">全国首创 · 以“张桂梅”命名的思政品牌</p>
+                            </div>
+                            <div class="flex-1 flex flex-col justify-center space-y-8 my-6">
+                                <div class="bg-white/10 p-5 rounded-xl border border-white/10 backdrop-blur-sm">
+                                    <p class="text-base text-yellow-300 font-bold mb-2"><i class="fas fa-quote-left mr-2"></i>宗旨：让有信仰的人讲信仰</p>
+                                    <p class="text-base leading-relaxed opacity-90">邀请<span class="font-bold text-white border-b border-white/30 pb-0.5 mx-1">张桂梅、朱有勇、桂海潮</span>等先进典型现身说法。</p>
+                                </div>
+                                <div class="space-y-3">
+                                    <p class="text-sm text-teal-200 font-bold uppercase tracking-wide border-l-4 border-yellow-400 pl-2">四大课堂形态</p>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="bg-teal-800/40 rounded px-3 py-2 text-sm border border-teal-600/30 flex items-center gap-2"><i class="fas fa-walking text-teal-300"></i> 行走的思政课</div>
+                                        <div class="bg-teal-800/40 rounded px-3 py-2 text-sm border border-teal-600/30 flex items-center gap-2"><i class="fas fa-cloud text-teal-300"></i> 云端的思政课</div>
+                                        <div class="bg-teal-800/40 rounded px-3 py-2 text-sm border border-teal-600/30 flex items-center gap-2"><i class="fas fa-brain text-teal-300"></i> 智慧的思政课</div>
+                                        <div class="bg-teal-800/40 rounded px-3 py-2 text-sm border border-teal-600/30 flex items-center gap-2"><i class="fas fa-heart text-teal-300"></i> 润心的思政课</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border-t border-white/20 pt-6">
+                                <div class="grid grid-cols-2 gap-y-4 gap-x-2 mb-6">
+                                    <div><span class="block text-2xl font-bold text-yellow-400">17讲</span><span class="text-sm text-teal-100">成功举办</span></div>
+                                    <div><span class="block text-2xl font-bold text-yellow-400">1亿+</span><span class="text-sm text-teal-100">全网观看人次</span></div>
+                                    <div><span class="block text-xl font-bold text-white">500+</span><span class="text-sm text-teal-200">分课堂讲次</span></div>
+                                    <div><span class="block text-xl font-bold text-white">2次</span><span class="text-sm text-teal-200">央视《新闻联播》</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Resource Grid -->
+                    <div class="lg:w-2/3 flex flex-col gap-6 h-full">
+                        <!-- Top: Bases -->
+                        <div class="bg-white rounded-2xl p-0 shadow-sm border border-gray-200 flex-1 relative overflow-hidden flex flex-col">
+                            <div class="bg-slate-50 p-4 border-b border-gray-200 flex justify-between items-center">
+                                <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center"><i class="fas fa-landmark"></i></span><h3 class="font-bold text-xl text-gray-800">实践教学基地</h3></div>
+                                <span class="text-sm text-red-600 bg-red-50 border border-red-100 px-3 py-1 rounded font-bold">全省集纳聚合</span>
+                            </div>
+                            <div class="p-4 overflow-y-auto custom-scroll space-y-3 flex-1">
+                                <div class="flex gap-4 p-3 rounded-xl border border-gray-100 hover:border-red-200 hover:bg-red-50/30 transition group">
+                                    <div class="w-12 h-12 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0 text-xl"><i class="fas fa-history"></i></div>
+                                    <div><h4 class="font-bold text-gray-800 text-base">历史文化与革命传统</h4><p class="text-sm text-gray-600 mt-1">云南省博物馆 · “一二·一”运动纪念馆 · 扎西会议会址 · 聂耳纪念馆 · 云南贡院</p></div>
+                                </div>
+                                <div class="flex gap-4 p-3 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 transition group">
+                                    <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 text-xl"><i class="fas fa-university"></i></div>
+                                    <div><h4 class="font-bold text-gray-800 text-base">科学精神与高校基地</h4><p class="text-sm text-gray-600 mt-1">西南联大数学文化馆 · 云南艺术学院思政实践基地 · 昆明理工大学</p></div>
+                                </div>
+                                <div class="flex gap-4 p-3 rounded-xl border border-gray-100 hover:border-gray-300 hover:bg-gray-50/50 transition group">
+                                    <div class="w-12 h-12 rounded-lg bg-gray-200 text-gray-600 flex items-center justify-center shrink-0 text-xl"><i class="fas fa-industry"></i></div>
+                                    <div><h4 class="font-bold text-gray-800 text-base">工业文明与绿色发展</h4><p class="text-sm text-gray-600 mt-1">云南铁路博物馆 · 石龙坝水电站 · 白鹤滩水电站 · 昆明三峰再生能源</p></div>
+                                </div>
+                                <div class="flex gap-4 p-3 rounded-xl border border-gray-100 hover:border-green-200 hover:bg-green-50/30 transition group">
+                                    <div class="w-12 h-12 rounded-lg bg-green-100 text-green-600 flex items-center justify-center shrink-0 text-xl"><i class="fas fa-leaf"></i></div>
+                                    <div><h4 class="font-bold text-gray-800 text-base">民族团结与乡村振兴</h4><p class="text-sm text-gray-600 mt-1">腾冲司莫拉 · 普洱民族团结园</p></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom: 10 Brands -->
+                        <div class="bg-white rounded-2xl p-0 shadow-sm border border-gray-200 flex-1 flex flex-col">
+                            <div class="bg-amber-50/50 p-4 border-b border-amber-100">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fas fa-award"></i></span><h3 class="font-bold text-xl text-gray-800">首批10个云岭思政教育品牌</h3></div>
+                                    <span class="text-xs text-amber-600 border border-amber-200 px-3 py-1 rounded bg-white font-bold">省委教育工委遴选</span>
+                                </div>
+                                <p class="text-sm text-gray-600 leading-snug text-justify px-1">深入贯彻党的二十大精神，落实“时代新人铸魂工程”，遴选培育的具有鲜明导向、云南特色的品牌。</p>
+                            </div>
+                            <div class="p-3 overflow-y-auto custom-scroll grid grid-cols-1 md:grid-cols-2 gap-2 content-start flex-1">
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">01</span><div><p class="text-xs text-gray-500 font-bold">云南大学</p><p class="text-sm font-bold text-gray-800 leading-tight">“你好，大学生！”融媒体思政节目</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">02</span><div><p class="text-xs text-gray-500 font-bold">昆明理工大学</p><p class="text-sm font-bold text-gray-800 leading-tight">“廉洁青春 自律人生”大学生廉洁教育</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">03</span><div><p class="text-xs text-gray-500 font-bold">云南师范大学</p><p class="text-sm font-bold text-gray-800 leading-tight">西南联大旧址“大思政课”实践教学基地</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">04</span><div><p class="text-xs text-gray-500 font-bold">昆明医科大学</p><p class="text-sm font-bold text-gray-800 leading-tight">“凡星闪烁——仁医良师”思政大课堂</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">05</span><div><p class="text-xs text-gray-500 font-bold">云南农业大学</p><p class="text-sm font-bold text-gray-800 leading-tight">张桂梅思政大讲堂分课堂暨“农民院士”大讲堂</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">06</span><div><p class="text-xs text-gray-500 font-bold">云南民族大学</p><p class="text-sm font-bold text-gray-800 leading-tight">民汉双语理论政策宣讲</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">07</span><div><p class="text-xs text-gray-500 font-bold">玉溪师范学院</p><p class="text-sm font-bold text-gray-800 leading-tight">聂耳和国歌“1+1+1+X”思政体系</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">08</span><div><p class="text-xs text-gray-500 font-bold">丽江师范高等专科学校</p><p class="text-sm font-bold text-gray-800 leading-tight">张桂梅师德教育体系</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">09</span><div><p class="text-xs text-gray-500 font-bold">大理州教育体育局</p><p class="text-sm font-bold text-gray-800 leading-tight">“行走的思政课”活动</p></div></div>
+                                <div class="flex items-start gap-2 p-2 rounded hover:bg-slate-50 border border-transparent hover:border-slate-100"><span class="text-sm font-mono font-bold text-gray-400 w-5 pt-0.5">10</span><div><p class="text-xs text-gray-500 font-bold">曲靖市第一中学</p><p class="text-sm font-bold text-gray-800 leading-tight">“全科思政”育新人</p></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: PLATFORM DESIGN -->
+        <div class="slide bg-slate-50 relative" id="slide-5">
+            <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/graphy.png')] opacity-20 pointer-events-none"></div>
+            <div class="slide-content-wrapper relative z-20">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                    <div><h2 class="text-4xl font-bold text-gray-800">平台架构与核心能力</h2><div class="w-16 h-1 bg-yunling-blue mt-4 rounded-full"></div></div>
+                    <p class="text-gray-600 mt-4 md:mt-0 text-base max-w-lg text-right">融合前沿技术，构建安全、智能、互动的全媒体平台体系</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- 1 -->
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border-l-4 border-yunling-blue hover:shadow-lg transition group">
+                        <div class="flex justify-between items-start mb-6"><div class="w-12 h-12 bg-blue-100 text-yunling-blue rounded-lg flex items-center justify-center text-xl"><i class="fas fa-laptop-code"></i></div><span class="text-xs font-bold text-gray-400 uppercase tracking-widest">UI/UX Design</span></div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">界面设计与极致体验</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3"><i class="fas fa-mobile-alt text-gray-400"></i><span class="text-base text-gray-600"><span class="font-bold text-yunling-blue">响应式适配</span>：网页端 + 手机端全覆盖，视觉体验一致。</span></div>
+                            <div class="flex items-center gap-3"><i class="fas fa-bolt text-gray-400"></i><span class="text-base text-gray-600"><span class="font-bold text-yunling-blue">高性能优化</span>：CDN加速、代码压缩，确保秒级加载。</span></div>
+                            <div class="flex items-center gap-3"><i class="fas fa-plug text-gray-400"></i><span class="text-base text-gray-600"><span class="font-bold text-yunling-blue">开放API接口</span>：OAuth2.0授权，支持第三方系统无缝对接。</span></div>
+                        </div>
+                    </div>
+                    <!-- 2 -->
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border-l-4 border-yunling-teal hover:shadow-lg transition group">
+                        <div class="flex justify-between items-start mb-6"><div class="w-12 h-12 bg-teal-100 text-yunling-teal rounded-lg flex items-center justify-center text-xl"><i class="fas fa-map-marked-alt"></i></div><span class="text-xs font-bold text-gray-400 uppercase tracking-widest">GIS Engine</span></div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">权威地图集成与功能</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3"><i class="fas fa-globe-asia text-gray-400"></i><span class="text-base text-gray-600">接入甲级测绘资质<span class="font-bold text-yunling-teal">“天地图”</span>服务，数据准确完整。</span></div>
+                            <div class="flex items-center gap-3"><i class="fas fa-filter text-gray-400"></i><span class="text-base text-gray-600">支持按<span class="font-bold text-yunling-teal">资源类型/地区</span>智能筛选，精准定位教育资源。</span></div>
+                            <div class="flex items-center gap-3"><i class="fas fa-hand-pointer text-gray-400"></i><span class="text-base text-gray-600">流畅交互体验，支持缩放、拖动及点位详情弹窗。</span></div>
+                        </div>
+                    </div>
+                    <!-- 3 -->
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border-l-4 border-amber-500 hover:shadow-lg transition group">
+                        <div class="flex justify-between items-start mb-6"><div class="w-12 h-12 bg-amber-100 text-amber-500 rounded-lg flex items-center justify-center text-xl"><i class="fas fa-users"></i></div><span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Interaction</span></div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">多元化用户互动体系</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3"><i class="fas fa-qrcode text-gray-400"></i><span class="text-base text-gray-600"><span class="font-bold text-amber-500">线上打卡</span>：记录学习轨迹，生成个性化学习报告。</span></div>
+                            <div class="flex items-center gap-3"><i class="fab fa-weixin text-gray-400"></i><span class="text-base text-gray-600"><span class="font-bold text-amber-500">微信小程序</span>：卡片式布局，离线浏览，随时随地学习。</span></div>
+                        </div>
+                    </div>
+                    <!-- 4 -->
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border-l-4 border-green-600 hover:shadow-lg transition group">
+                        <div class="flex justify-between items-start mb-6"><div class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center text-xl"><i class="fas fa-shield-alt"></i></div><span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Security</span></div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">内容管理与安全保障</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3"><i class="fas fa-file-signature text-gray-400"></i><span class="text-base text-gray-600">严格执行<span class="font-bold text-green-600">“三审三校”</span>机制，确保内容导向正确。</span></div>
+                            <div class="flex items-center gap-3"><i class="fas fa-server text-gray-400"></i><span class="text-base text-gray-600">7x24小时应急响应，故障快速恢复，数据自动备份。</span></div>
+                            <div class="flex items-center gap-3"><i class="fas fa-lock text-gray-400"></i><span class="text-base text-gray-600">全流程数据保护，符合法律法规，打造放心学习平台。</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: PROMOTION -->
+        <div class="slide bg-white" id="slide-6">
+            <div class="slide-content-wrapper">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800">全域宣传推广体系</h2>
+                    <div class="w-20 h-1 bg-yunling-red mx-auto rounded-full mt-4"></div>
+                    <p class="text-gray-600 mt-4 text-lg">依托云南网权威优势，构建“全程、全网、全媒”传播格局</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                    <!-- 1 -->
+                    <div class="relative bg-slate-50 rounded-2xl p-8 border border-gray-100 overflow-hidden group hover:shadow-xl transition-all duration-300">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-red-100 rounded-bl-full -mr-4 -mt-4 z-0 group-hover:scale-110 transition"></div>
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 bg-red-600 text-white rounded-xl flex items-center justify-center text-2xl mb-6 shadow-lg shadow-red-200"><i class="fas fa-bullhorn"></i></div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-3">权威发布 · 定调</h3>
+                            <p class="text-gray-600 text-base mb-4 leading-relaxed text-justify">由云南省教育厅召开新闻发布会，权威发布平台上线信息。统筹中央驻滇媒体、省级主流媒体及全省各级融媒体中心，构建全方位、多层次的立体化传播矩阵。</p>
+                        </div>
+                    </div>
+                    <!-- 2 -->
+                    <div class="relative bg-slate-50 rounded-2xl p-8 border border-gray-100 overflow-hidden group hover:shadow-xl transition-all duration-300">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-blue-100 rounded-bl-full -mr-4 -mt-4 z-0 group-hover:scale-110 transition"></div>
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 bg-blue-600 text-white rounded-xl flex items-center justify-center text-2xl mb-6 shadow-lg shadow-blue-200"><i class="fas fa-handshake"></i></div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-3">联合推广 · 破圈</h3>
+                            <p class="text-gray-600 text-base mb-4 leading-relaxed text-justify">在<span class="font-bold text-blue-700">中共云南省委教育工委、省教育厅</span>主导下，依托<span class="font-bold text-blue-700">云南日报报业集团</span>资源。不仅联动基地与品牌，更广泛协同全省教育系统资源。</p>
+                        </div>
+                    </div>
+                    <!-- 3 -->
+                    <div class="relative bg-slate-50 rounded-2xl p-8 border border-gray-100 overflow-hidden group hover:shadow-xl transition-all duration-300">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-amber-100 rounded-bl-full -mr-4 -mt-4 z-0 group-hover:scale-110 transition"></div>
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 bg-amber-500 text-white rounded-xl flex items-center justify-center text-2xl mb-6 shadow-lg shadow-amber-200"><i class="fas fa-lightbulb"></i></div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-3">创新策划 · 活化</h3>
+                            <p class="text-gray-600 text-base mb-4 leading-relaxed text-justify">结合热点与节庆，提炼干货亮点。运用可视化图标、动态数据、新颖网语增强交互对话，营造良好的网络舆论氛围。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Banner -->
+                <div class="bg-gradient-to-r from-gray-900 to-slate-800 rounded-2xl p-8 md:p-12 text-white relative overflow-hidden shadow-2xl">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <div class="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-red-900/50 to-transparent"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row items-center gap-10">
+                        <div class="w-32 h-32 md:w-36 md:h-36 shrink-0 bg-white rounded-full p-4 shadow-lg flex items-center justify-center overflow-hidden border-4 border-white/10">
+                            <img src="logo.png" alt="云南网" class="w-full h-full object-contain" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'text-red-600 font-bold text-xl\'>云南网</div>'">
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 class="text-2xl md:text-3xl font-bold mb-4">云南网：全程赋能的主力军</h3>
+                            <p class="text-gray-300 mb-6 max-w-2xl leading-relaxed text-base">作为云南省重点新闻门户网站，云南网充分发挥“一报一台一刊一网”主流媒体优势，联动<span class="text-white font-bold">“学习强国”云南学习平台</span>、<span class="text-white font-bold">“云南发布”</span>等权威矩阵，实现平台上线宣传、特色亮点报道、参与反馈的全程覆盖。</p>
+                            <div class="flex flex-wrap justify-center md:justify-start gap-4">
+                                <div class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full border border-white/20"><i class="fas fa-check-circle text-red-500"></i><span class="text-sm">省级主流媒体背书</span></div>
+                                <div class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full border border-white/20"><i class="fas fa-check-circle text-red-500"></i><span class="text-sm">全媒体资源整合</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: VISION -->
+        <div class="slide bg-slate-900 text-white relative overflow-hidden" id="slide-7">
+            <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+            <div class="slide-content-wrapper relative z-10 text-center">
+                
+                <div class="mb-16">
+                    <span class="text-teal-400 font-bold tracking-widest text-sm uppercase mb-2 block">Development Roadmap</span>
+                    <h2 class="text-4xl font-bold mb-6">未来展望：从 1.0 到 N.0 的持续进化</h2>
+                    <div class="w-20 h-1 bg-gradient-to-r from-teal-400 to-blue-500 mx-auto rounded-full mb-6"></div>
+                    <p class="text-gray-400 max-w-3xl mx-auto leading-relaxed text-lg">
+                        立足当前，放眼长远。云岭思政教育地图将作为一个<strong>开放的平台</strong>不断迭代升级，
+                        汇聚更多优质资源，构建共建、共创、共享的思政教育新生态。
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 1 -->
+                    <div class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition backdrop-blur-sm group hover:-translate-y-2 duration-300">
+                        <div class="w-14 h-14 rounded-full bg-blue-600 mx-auto mb-6 flex items-center justify-center text-2xl group-hover:scale-110 transition shadow-lg shadow-blue-900/50"><i class="fas fa-layer-group"></i></div>
+                        <h3 class="text-lg font-bold mb-3 text-blue-100">坐标扩容 · 持续更新</h3>
+                        <p class="text-gray-400 text-base text-justify leading-relaxed">聚合全省爱国主义教育基地等更多优质资源。每年动态评选并更新“育人品牌”，打造内容不断生长的活水源头。</p>
+                    </div>
+                    <!-- 2 -->
+                    <div class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition backdrop-blur-sm group hover:-translate-y-2 duration-300">
+                        <div class="w-14 h-14 rounded-full bg-teal-500 mx-auto mb-6 flex items-center justify-center text-2xl group-hover:scale-110 transition shadow-lg shadow-teal-900/50"><i class="fas fa-vr-cardboard"></i></div>
+                        <h3 class="text-lg font-bold mb-3 text-teal-100">虚实互联 · 在线畅游</h3>
+                        <p class="text-gray-400 text-base text-justify leading-relaxed">全面接入各实践基地的VR全景。打破时空限制，实现“一键直达、实时游览”的沉浸式教学体验。</p>
+                    </div>
+                    <!-- 3 -->
+                    <div class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition backdrop-blur-sm group hover:-translate-y-2 duration-300">
+                        <div class="w-14 h-14 rounded-full bg-amber-500 mx-auto mb-6 flex items-center justify-center text-2xl group-hover:scale-110 transition shadow-lg shadow-amber-900/50"><i class="fas fa-users-cog"></i></div>
+                        <h3 class="text-lg font-bold mb-3 text-amber-100">师生共创 · 开放共享</h3>
+                        <p class="text-gray-400 text-base text-justify leading-relaxed">打造开放平台，开设共创机制，鼓励师生及实践基地上传优质内容，形成“人人参与”的活跃氛围。</p>
+                    </div>
+                    <!-- 4 -->
+                    <div class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition backdrop-blur-sm group hover:-translate-y-2 duration-300">
+                        <div class="w-14 h-14 rounded-full bg-red-600 mx-auto mb-6 flex items-center justify-center text-2xl group-hover:scale-110 transition shadow-lg shadow-red-900/50"><i class="fas fa-gavel"></i></div>
+                        <h3 class="text-lg font-bold mb-3 text-red-100">专家把关 · 严控品质</h3>
+                        <p class="text-gray-400 text-base text-justify leading-relaxed">组建高水平专家审核组，构建严格的多级内容审核机制。对平台上传内容进行严格把控，确保平台的政治性。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Nav Controls (Floating Bottom) -->
+    <div id="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+        <div class="page-indicator"><span id="current-page">1</span> / 8</div>
+        <button class="nav-btn" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 8;
+
+        function updateSlide() {
+            // Update classes
+            for (let i = 0; i < totalSlides; i++) {
+                const slide = document.getElementById(`slide-${i}`);
+                slide.classList.remove('active', 'prev');
+                
+                if (i === currentSlide) {
+                    slide.classList.add('active');
+                } else if (i < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            }
+            
+            // Update Indicator
+            document.getElementById('current-page').innerText = currentSlide + 1;
+
+            // Trigger animations if needed (like counters on slide 0)
+            if (currentSlide === 0) startCounters();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateSlide();
+            }
+        }
+
+        // Handle Click (Right side -> Next, Left side -> Prev)
+        function handleScreenClick(e) {
+            // Don't trigger if clicking on interactive elements (links, etc.)
+            if (e.target.closest('a') || e.target.closest('button')) return;
+
+            const width = window.innerWidth;
+            if (e.clientX > width / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        }
+
+        // Keyboard Support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // 1. Counter Animation (Reuse)
+        function startCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = target === 1 ? 100 : 2000; 
+                let startTime = null;
+                function update(currentTime) {
+                    if (!startTime) startTime = currentTime;
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeProgress = 1 - Math.pow(1 - progress, 3);
+                    counter.innerText = Math.floor(easeProgress * target);
+                    if (progress < 1) requestAnimationFrame(update);
+                    else counter.innerText = target;
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        // 2. Particle System (Reuse)
+        function initParticles() {
+            const canvas = document.getElementById('particleCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width, height, particles = [];
+            function resize() { width = canvas.width = canvas.parentElement.offsetWidth; height = canvas.height = canvas.parentElement.offsetHeight; }
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width; this.y = Math.random() * height;
+                    this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5;
+                    this.size = Math.random() * 2 + 1; 
+                    this.color = Math.random() > 0.5 ? 'rgba(14, 165, 233, ' : 'rgba(15, 118, 110, '; 
+                    this.alpha = Math.random() * 0.5 + 0.3;
+                }
+                update() { this.x += this.vx; this.y += this.vy; if(this.x < 0 || this.x > width) this.vx *= -1; if(this.y < 0 || this.y > height) this.vy *= -1; }
+                draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color + this.alpha + ')'; ctx.fill(); }
+            }
+            function init() { resize(); particles = []; for(let i=0; i<150; i++) particles.push(new Particle()); }
+            function animate() { ctx.clearRect(0, 0, width, height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+            window.addEventListener('resize', () => { resize(); init(); }); init(); animate();
+        }
+
+        window.onload = function() {
+            initParticles();
+            startCounters();
+        };
+    </script>
+</body>
+</html>
